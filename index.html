@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="mn" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poker2 — Mongolia's Premier Poker Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- AUTH SCREENS -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="card-rain" id="card-rain"></div>
+    <div class="auth-container">
+      <div class="logo-area">
+        <div class="logo-icon">♠</div>
+        <h1 class="logo-text">POKER<span>2</span></h1>
+        <p class="logo-sub">Mongolia's Premier Virtual Poker</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-login">Нэвтрэх</button>
+        <button class="tab-btn" id="tab-register">Бүртгүүлэх</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form" class="auth-form active">
+        <div class="input-group">
+          <label>И-мэйл</label>
+          <input type="email" id="login-email" placeholder="poker@example.com" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <label>Нууц үг</label>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn-primary" id="btn-login">
+          <span>Нэвтрэх</span> <i>→</i>
+        </button>
+        <a href="#" id="btn-forgot" class="forgot-link">Нууц үгээ мартсан?</a>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="auth-form">
+        <div class="input-group">
+          <label>И-мэйл</label>
+          <input type="email" id="reg-email" placeholder="poker@example.com" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <label>Хэрэглэгчийн нэр <span class="label-hint">(и-мэйлээс автоматаар)</span></label>
+          <input type="text" id="reg-username" placeholder="PokerKing88" autocomplete="username">
+        </div>
+        <div class="input-group">
+          <label>Нууц үг <span class="label-hint">(хамгийн багадаа 6 тэмдэгт)</span></label>
+          <input type="password" id="reg-password" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div class="register-bonus">
+          🎁 Бүртгэлийн бонус: <strong>5,000 pts</strong> шууд нэмэгдэнэ
+        </div>
+        <button class="btn-primary btn-register-main" id="btn-register">
+          <span>Бүртгүүлж эхлэх</span> <i>→</i>
+        </button>
+      </div>
+
+      <div id="auth-error" class="auth-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY SCREEN -->
+<div id="lobby-screen" class="screen">
+  <nav class="navbar">
+    <div class="nav-logo">♠ POKER<span>2</span></div>
+    <div class="nav-user">
+      <div class="user-chips">
+        <span class="chip-icon">🪙</span>
+        <span id="nav-points">0</span> pts
+      </div>
+      <div class="user-avatar" id="nav-avatar">P</div>
+      <div class="nav-menu">
+        <button onclick="showProfile()">👤 Профайл</button>
+        <button onclick="showLeaderboard()">🏆 Рейтинг</button>
+        <button id="admin-btn" onclick="showAdmin()" style="display:none">⚙️ Админ</button>
+        <button onclick="logoutUser()">🚪 Гарах</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="lobby-content">
+    <div class="lobby-header">
+      <h2>Покер Ширээнүүд</h2>
+      <button class="btn-create" onclick="openCreateRoomModal()">+ Ширээ үүсгэх</button>
+    </div>
+
+    <div class="rooms-grid" id="rooms-grid">
+      <div class="loading-rooms">Ширээнүүд ачааллаж байна...</div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD PANEL -->
+  <div id="leaderboard-panel" class="side-panel">
+    <div class="panel-header">
+      <h3>🏆 Шилдэг тоглогчид</h3>
+      <button onclick="closePanel('leaderboard-panel')">✕</button>
+    </div>
+    <div id="leaderboard-list"></div>
+  </div>
+
+  <!-- PROFILE PANEL -->
+  <div id="profile-panel" class="side-panel">
+    <div class="panel-header">
+      <h3>👤 Профайл</h3>
+      <button onclick="closePanel('profile-panel')">✕</button>
+    </div>
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<!-- CREATE ROOM MODAL -->
+<div id="create-room-modal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>♠ Шинэ ширээ үүсгэх</h3>
+      <button onclick="closeCreateRoomModal()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>Ширээний нэр</label>
+        <input type="text" id="room-name-input" placeholder="Миний ширээ">
+      </div>
+      <div class="modal-field">
+        <label>Хамгийн их тоглогч</label>
+        <div class="player-count-group">
+          <button class="count-btn" onclick="changeCount(-1)">−</button>
+          <span id="player-count-val">6</span>
+          <button class="count-btn" onclick="changeCount(1)">+</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Minimum буй (pts)</label>
+        <div class="bet-options">
+          <button class="bet-opt active" onclick="selectBet(this,50)">50</button>
+          <button class="bet-opt" onclick="selectBet(this,100)">100</button>
+          <button class="bet-opt" onclick="selectBet(this,250)">250</button>
+          <button class="bet-opt" onclick="selectBet(this,500)">500</button>
+          <button class="bet-opt" onclick="selectBet(this,1000)">1,000</button>
+        </div>
+      </div>
+      <div class="modal-preview">
+        <div class="preview-item"><span>Таны оноо:</span><strong id="preview-my-pts">0</strong></div>
+        <div class="preview-item"><span>Big Blind:</span><strong id="preview-bb">100</strong></div>
+        <div class="preview-item"><span>Max тоглогч:</span><strong id="preview-maxp">6</strong></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCreateRoomModal()">Болих</button>
+      <button class="btn-primary modal-create-btn" onclick="createRoomFromModal()">
+        <span>Ширээ үүсгэх</span> <i>→</i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <button class="btn-leave" onclick="leaveGame()">← Гарах</button>
+    <div class="game-info">
+      <span id="game-room-name">Ширээ #1</span>
+      <span class="pot-display">POT: <strong id="pot-amount">0</strong> pts</span>
+    </div>
+    <div class="game-user-chips">
+      🪙 <span id="game-user-points">0</span> pts
+    </div>
+  </div>
+
+  <div class="game-body">
+    <!-- Hand rankings sidebar -->
+    <div class="hand-sidebar">
+      <div class="hand-sidebar-title">Гарны зэрэглэл</div>
+      <div class="hand-list">
+        <div class="hand-item" data-rank="Royal Flush"><div class="hand-rank-badge r9">9</div><div class="hand-info"><div class="hand-name">Royal Flush</div><div class="hand-example">A K Q J 10 ♠</div></div></div>
+        <div class="hand-item" data-rank="Straight Flush"><div class="hand-rank-badge r8">8</div><div class="hand-info"><div class="hand-name">Straight Flush</div><div class="hand-example">9 8 7 6 5 ♥</div></div></div>
+        <div class="hand-item" data-rank="Four of a Kind"><div class="hand-rank-badge r7">7</div><div class="hand-info"><div class="hand-name">Four of a Kind</div><div class="hand-example">A A A A K</div></div></div>
+        <div class="hand-item" data-rank="Full House"><div class="hand-rank-badge r6">6</div><div class="hand-info"><div class="hand-name">Full House</div><div class="hand-example">K K K Q Q</div></div></div>
+        <div class="hand-item" data-rank="Flush"><div class="hand-rank-badge r5">5</div><div class="hand-info"><div class="hand-name">Flush</div><div class="hand-example">A J 9 6 2 ♦</div></div></div>
+        <div class="hand-item" data-rank="Straight"><div class="hand-rank-badge r4">4</div><div class="hand-info"><div class="hand-name">Straight</div><div class="hand-example">Q J 10 9 8</div></div></div>
+        <div class="hand-item" data-rank="Three of a Kind"><div class="hand-rank-badge r3">3</div><div class="hand-info"><div class="hand-name">Three of a Kind</div><div class="hand-example">Q Q Q 8 3</div></div></div>
+        <div class="hand-item" data-rank="Two Pair"><div class="hand-rank-badge r2">2</div><div class="hand-info"><div class="hand-name">Two Pair</div><div class="hand-example">J J 5 5 A</div></div></div>
+        <div class="hand-item" data-rank="One Pair"><div class="hand-rank-badge r1">1</div><div class="hand-info"><div class="hand-name">One Pair</div><div class="hand-example">10 10 K 7 2</div></div></div>
+        <div class="hand-item" data-rank="High Card"><div class="hand-rank-badge r0">0</div><div class="hand-info"><div class="hand-name">High Card</div><div class="hand-example">A K 9 7 3</div></div></div>
+      </div>
+      <div class="my-hand-box" id="my-hand-box" style="display:none">
+        <div class="my-hand-label">Таны гар</div>
+        <div class="my-hand-value" id="my-hand-value">—</div>
+      </div>
+    </div>
+
+    <div class="poker-table-container">
+      <div class="poker-table">
+        <div class="community-cards" id="community-cards">
+          <div class="community-label">COMMUNITY CARDS</div>
+          <div class="cards-row" id="board-cards"></div>
+        </div>
+        <div class="table-center">
+          <div class="pot-info">
+            <div class="pot-label">POT</div>
+            <div class="pot-value" id="table-pot">0</div>
+          </div>
+          <div class="game-status" id="game-status">Тоглогчдыг хүлээж байна...</div>
+        </div>
+        <div class="seat seat-0" id="seat-0"></div>
+        <div class="seat seat-1" id="seat-1"></div>
+        <div class="seat seat-2" id="seat-2"></div>
+        <div class="seat seat-3" id="seat-3"></div>
+        <div class="seat seat-4" id="seat-4"></div>
+        <div class="seat seat-5" id="seat-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION PANEL -->
+  <div class="action-panel" id="action-panel" style="display:none">
+    <div class="action-info">
+      <span>Таны ээлж!</span>
+      <span>Дуудах: <strong id="call-amount">0</strong></span>
+    </div>
+    <div id="pot-breakdown" class="pot-breakdown" style="display:none"></div>
+    <div class="action-buttons">
+      <button class="btn-fold" onclick="playerAction('fold')">Fold</button>
+      <button class="btn-check" id="btn-check" onclick="playerAction('check')">Check</button>
+      <button class="btn-call" id="btn-call" onclick="playerAction('call')">Call</button>
+      <button class="btn-allin" id="btn-allin" onclick="playerAllIn()">All-In</button>
+      <div class="raise-group">
+        <input type="number" id="raise-amount" placeholder="Raise дүн" min="0">
+        <button class="btn-raise" onclick="playerAction('raise')">Raise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINNER DISPLAY -->
+  <div id="winner-display" class="winner-overlay" style="display:none">
+    <div class="winner-card">
+      <div class="winner-emoji">🏆</div>
+      <h2 id="winner-name">Winner!</h2>
+      <p id="winner-hand">Royal Flush</p>
+      <p id="winner-pot">+0 pts</p>
+      <button onclick="closeWinner()">Үргэлжлүүлэх</button>
+    </div>
+  </div>
+
+  <!-- BROKE OVERLAY -->
+  <div id="broke-overlay" class="broke-overlay" style="display:none">
+    <div class="broke-card">
+      <h2>💸 Оноо дууслаа!</h2>
+      <p>Тоглохын тулд оноо хэрэгтэй.</p>
+      <p style="margin-top:8px;font-size:.8rem">Adminаас оноо авна уу.</p>
+      <button onclick="leaveGame()">Лобби руу буцах</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="admin-screen" class="screen">
+  <nav class="navbar admin-nav">
+    <div class="nav-logo">⚙️ ADMIN PANEL</div>
+    <button onclick="showLobby()" class="btn-back">← Лобби</button>
+  </nav>
+  
+  <div class="admin-content">
+    <div class="admin-stats" id="admin-stats"></div>
+
+    <!-- GIVE POINTS — big prominent section -->
+    <div class="admin-give-panel">
+      <h3>🪙 Оноо цэнэглэх</h3>
+      <div class="give-form">
+        <select id="give-user-select" class="give-select">
+          <option value="">— Хэрэглэгч сонгох —</option>
+        </select>
+        <div class="give-presets">
+          <button class="preset-btn" onclick="quickGive(500)">500</button>
+          <button class="preset-btn" onclick="quickGive(1000)">1K</button>
+          <button class="preset-btn" onclick="quickGive(5000)">5K</button>
+          <button class="preset-btn" onclick="quickGive(10000)">10K</button>
+          <button class="preset-btn" onclick="quickGive(50000)">50K</button>
+        </div>
+        <input type="number" id="give-amount-input" class="give-input" placeholder="Дүн оруулах..." min="1">
+        <div class="give-actions">
+          <button class="btn-give" onclick="adminGivePoints()">✅ Өгөх</button>
+          <button class="btn-take" onclick="adminTakePoints()">❌ Авах</button>
+          <button class="btn-give btn-reset-pts" onclick="adminResetPoints()">🔄 5K болгох</button>
+        </div>
+      </div>
+      <div id="give-result" class="give-result"></div>
+    </div>
+    
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h3>👥 Хэрэглэгчид</h3>
+        <div id="admin-users-list"></div>
+      </div>
+      <div class="admin-card">
+        <h3>🎮 Идэвхтэй ширээнүүд</h3>
+        <div id="admin-rooms-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification" class="notification"></div>
+
+<!-- DEV CONSOLE -->
+<button id="dev-console-toggle" onclick="toggleDevConsole()" title="Console">⚡</button>
+<div id="dev-console">
+  <div id="dev-console-bar" onclick="toggleDevConsole()">
+    <span>🖥 Console</span>
+    <span id="dev-console-badge">0</span>
+    <span style="margin-left:auto;color:#666;font-size:10px">дарж хааx</span>
+  </div>
+  <div id="dev-console-body"></div>
+</div>
+
+<script>
+(function(){
+  const body=document.getElementById('dev-console-body');
+  const badge=document.getElementById('dev-console-badge');
+  let errCount=0;
+  function addLine(type,args){
+    const line=document.createElement('div');
+    line.className='dc-line dc-'+type;
+    const time=new Date().toLocaleTimeString('mn',{hour12:false});
+    line.textContent=`[${time}] `+Array.from(args).map(a=>{
+      try{return typeof a==='object'?JSON.stringify(a,null,0):String(a);}catch(e){return String(a);}
+    }).join(' ');
+    body.appendChild(line);
+    body.scrollTop=body.scrollHeight;
+    if(body.children.length>200)body.removeChild(body.firstChild);
+    if(type==='error'){errCount++;badge.textContent=errCount;badge.style.display='inline';}
+  }
+  const _log=console.log,_warn=console.warn,_err=console.error,_info=console.info;
+  console.log=function(){_log.apply(console,arguments);addLine('log',arguments);};
+  console.warn=function(){_warn.apply(console,arguments);addLine('warn',arguments);};
+  console.error=function(){_err.apply(console,arguments);addLine('error',arguments);};
+  console.info=function(){_info.apply(console,arguments);addLine('info',arguments);};
+  window.addEventListener('error',e=>{addLine('error',[e.message+' ('+e.filename+':'+e.lineno+')']);});
+  window.addEventListener('unhandledrejection',e=>{addLine('error',['Unhandled Promise: '+(e.reason?.message||e.reason)]);});
+  console.log('🃏 Poker2 dev console ready');
+})();
+window.toggleDevConsole=function(){
+  const el=document.getElementById('dev-console');
+  const show=el.style.display!=='flex';
+  el.style.display=show?'flex':'none';
+  if(show){document.getElementById('dev-console-badge').style.display='none';document.getElementById('dev-console-badge').textContent='0';}
+};
+</script>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
